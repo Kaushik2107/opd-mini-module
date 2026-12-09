@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph ACCESS["1. Staff access"]
+    direction LR
+    LOGIN["Enter username<br/>and password"] --> AUTH["Verify credentials<br/>Create session"]
+    AUTH --> SCREEN["Open OPD screens"]
+  end
+  subgraph REGISTER["2. Patient and appointment"]
+    direction LR
+    PATIENT["Register or<br/>search patient"] --> BOOK["Book appointment<br/>Patient, doctor, time"]
+    BOOK --> LIST["View today's visits<br/>or select a date"]
+  end
+  subgraph CONSULT["3. Consultation and history"]
+    direction LR
+    FORM["Enter temperature,<br/>pulse and notes"] --> SAVE["Validate and save<br/>Status COMPLETED"]
+    SAVE --> HISTORY["View completed visits<br/>for that patient"]
+  end
+  ACCESS --> REGISTER --> CONSULT
+  CONSULT --> EXIT["Sign out<br/>Session invalidated"]
+  classDef default fill:#ffffff,stroke:#85b49f,color:#263d39;
+  style ACCESS fill:#f2f7f5,stroke:#cbded4
+  style REGISTER fill:#f2f7f5,stroke:#cbded4
+  style CONSULT fill:#f2f7f5,stroke:#cbded4

@@ -1,0 +1,15 @@
+flowchart TB
+  ROOT["opd-project"] --> FE["frontend / src"]
+  ROOT --> BE["backend"]
+  FE --> COMP["app.component.html / .ts<br/>Screens and form actions"]
+  FE --> APIS["api.service.ts / models.ts<br/>HTTP calls and types"]
+  FE --> CSS["main.ts / styles.css<br/>Startup and theme"]
+  BE --> POM["pom.xml and resources<br/>Dependencies and configuration"]
+  BE --> JAVA["com.example.opd"]
+  JAVA --> CONFIG["config<br/>Login rules and first account"]
+  JAVA --> CTRL["controller<br/>REST URLs and error responses"]
+  JAVA --> SERVICE["service<br/>Business logic and user lookup"]
+  JAVA --> REPO["repository<br/>Database operations"]
+  JAVA --> ENTITY["entity and dto<br/>Tables and request fields"]
+  BE --> TEST["src/test/java<br/>OPD and authentication tests"]
+  classDef default fill:#f2f7f5,stroke:#85b49f,color:#263d39;

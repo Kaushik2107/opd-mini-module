@@ -1,0 +1,24 @@
+erDiagram
+  PATIENT ||--o{ APPOINTMENT : has
+  PATIENT {
+    Long id PK
+    String name
+    String gender
+    Integer age
+    String phone
+  }
+  APPOINTMENT {
+    Long id PK
+    Long patient_id FK
+    String doctor
+    LocalDateTime appointmentTime
+    String status
+    Double temperature
+    Integer pulse
+    String notes
+  }
+  APP_USERS {
+    Long id PK
+    String username UK
+    String passwordHash
+  }

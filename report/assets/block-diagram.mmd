@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph CLIENT["Browser"]
+    direction LR
+    STAFF["Staff member"] --> UI["Angular forms<br/>and API service"]
+  end
+  subgraph BACKEND["Spring Boot backend"]
+    direction LR
+    SEC["Spring Security<br/>Session and CSRF"] --> CTRL["REST controllers<br/>Input validation"]
+    CTRL --> SVC["Services<br/>Business rules"]
+    SVC --> REPO["Repositories<br/>Spring Data JPA"]
+  end
+  CLIENT <-->|"REST requests and JSON responses"| BACKEND
+  BACKEND <-->|"Read and write records"| DB[("MySQL<br/>H2 in demo mode")]
+  classDef default fill:#ffffff,stroke:#85b49f,color:#263d39;
+  style CLIENT fill:#f2f7f5,stroke:#cbded4
+  style BACKEND fill:#f2f7f5,stroke:#cbded4
+  style DB fill:#e0eee8,stroke:#548c75
