@@ -79,13 +79,41 @@ The account is created only when the `app_users` table is empty. Changing these 
 ## Try the application
 
 1. Sign in, then open **Patients** and register a patient. Use a 10-digit phone number.
-2. Search for the patient by name or phone.
-3. Open **Appointments**, select the patient and enter a doctor's name. Choose today and a time a few minutes ahead, then book the appointment.
+2. Search for the patient by name or phone. Use **Edit** to correct their details, then **Save patient**.
+3. Open **Appointments**, select the patient and choose a doctor from the dropdown. Choose today and a time a few minutes ahead, then book the appointment.
 4. Click **Consult** beside the appointment. Enter temperature, pulse and notes, then click **Complete consultation**.
 5. Check the patient's completed consultation history. The appointment should now show `COMPLETED`.
 6. Sign out. The OPD screens should disappear. Try an incorrect password to check the sign-in error, then sign in again.
 
+The **Dashboard** shows total, booked, completed and cancelled appointments for its selected date. In **Appointments**, combine patient name/phone, doctor and status filters. Patient and appointment tables show 10 records per page with Previous/Next controls.
+
+Completed visits have a **Print summary** button in the consultation history. It opens the browser print dialog with a clean summary; choose a printer or Save as PDF. Only the selected saved consultation is printed.
+
+Use **Account** to change your password. Enter the current password, a different new password of at least 8 characters, and matching confirmation. A successful change signs this browser out. Other browser sessions are not automatically revoked in this small project.
+
 The appointment list shows today by default. Use the date field to view another day. Past bookings are rejected, and appointments on a future day cannot be completed.
+
+Use **Reschedule** to change the doctor or time of a booked visit. Use **Cancel** and confirm to mark it CANCELLED. Completed and cancelled appointments cannot be changed. Cancelling a visit makes its doctor/time slot available again.
+
+A doctor can have only one non-cancelled appointment in the same minute. The backend checks and locks doctor bookings inside a transaction, including simultaneous requests. These are minute-based booking slots, not an appointment-duration or working-hours system. Errors appear beside invalid form fields and booking conflicts appear above the form.
+
+On the first updated startup, the application creates the doctor table and adds three sample doctors. Existing appointments are linked to matching doctor records; other existing doctor names are added to the dropdown. Patient records and consultation notes are preserved. Duplicate appointments already saved before this update are not automatically deleted.
+
+## Updated API inputs
+
+Bookings now accept `patientId`, `doctorId` and `appointmentTime`; the doctor ID comes from `GET /api/doctors`. The appointment response still includes the readable `doctor` name and now also includes `doctorId`.
+
+- `PUT /api/patients/{id}` updates name, gender, age and phone.
+- `PUT /api/appointments/{id}/reschedule` accepts `doctorId` and `appointmentTime`.
+- `PUT /api/appointments/{id}/cancel` cancels a booked visit.
+- `GET /api/patients/page?search=text&page=0&size=10` returns a patient page.
+- `GET /api/appointments/page` accepts `date`, `search`, `doctorId`, `status`, `page` and `size` filters.
+- `GET /api/dashboard?date=YYYY-MM-DD` returns the day's appointment totals.
+- `POST /api/auth/password` accepts `currentPassword` and `newPassword` and ends the current session.
+
+All these URLs require a staff session. Write requests also require the CSRF header supplied by the Angular app.
+
+The workflow update has 13 passing backend integration tests. Tests cover booking collisions (including concurrent requests), legacy doctor migration, patient edits, visit changes, paginated searches, dashboard totals and password replacement. The test accounts and database are separate from your saved demo data.
 
 ## Tests and build
 

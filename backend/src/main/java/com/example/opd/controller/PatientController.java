@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import java.util.List;
+import com.example.opd.dto.PageResult;
 
 // Exposes patient REST endpoints.
 @RestController
@@ -16,7 +17,16 @@ public class PatientController {
     // Adds a patient after validation.
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public Patient create(@Valid @RequestBody Patient patient) { return service.create(patient); }
+    // Updates the selected patient's registration details.
+    @PutMapping("/{id}")
+    public Patient update(@PathVariable Long id, @Valid @RequestBody Patient patient) { return service.update(id, patient); }
     // Lists or searches patients.
     @GetMapping
     public List<Patient> list(@RequestParam(defaultValue = "") String search) { return service.search(search); }
+    // Lists a page for the patient table while retaining the full dropdown endpoint.
+    @GetMapping("/page")
+    public PageResult<Patient> page(@RequestParam(defaultValue = "") String search,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return service.page(search, page, size);
+    }
 }

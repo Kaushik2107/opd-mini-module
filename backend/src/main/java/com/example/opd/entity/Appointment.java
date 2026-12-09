@@ -1,6 +1,7 @@
 package com.example.opd.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 // Stores one appointment in the database.
@@ -12,6 +13,8 @@ public class Appointment {
     private Patient patient;
     @NotBlank @Size(max = 100)
     private String doctor;
+    @ManyToOne @JoinColumn(name = "doctor_id") @JsonIgnore
+    private Doctor doctorDetails;
     @NotNull
     private LocalDateTime appointmentTime;
     
@@ -37,6 +40,16 @@ public class Appointment {
     public String getDoctor() { return doctor; }
     // Sets doctor.
     public void setDoctor(String doctor) { this.doctor = doctor; }
+
+    // Returns the linked doctor for internal database operations.
+    public Doctor getDoctorDetails() { return doctorDetails; }
+    // Links a doctor and keeps the existing display name field.
+    public void setDoctorDetails(Doctor doctor) {
+        this.doctorDetails = doctor;
+        this.doctor = doctor.getName();
+    }
+    // Returns the doctor ID used by the frontend dropdown.
+    public Long getDoctorId() { return doctorDetails == null ? null : doctorDetails.getId(); }
 
     // Returns appointmentTime.
     public LocalDateTime getAppointmentTime() { return appointmentTime; }

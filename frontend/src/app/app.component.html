@@ -1,4 +1,4 @@
-<main>
+<main [class.printing]="printSummary !== null">
   <header class="app-header">
     <span class="brand-mark" aria-hidden="true">+</span>
     <div>
@@ -12,9 +12,11 @@
     <button type="button" (click)="signOut()" [disabled]="saving">Sign out</button>
   </div>
   <nav aria-label="Main navigation" *ngIf="authenticated">
+    <button (click)="navigate('dashboard')" [class.active]="screen === 'dashboard'">Dashboard</button>
     <button (click)="navigate('patients')" [class.active]="screen === 'patients'">Patients</button>
     <button (click)="navigate('appointments')" [class.active]="screen === 'appointments'">Appointments</button>
     <button (click)="navigate('consultation')" [class.active]="screen === 'consultation'">Consultation</button>
+    <button (click)="navigate('account')" [class.active]="screen === 'account'">Account</button>
   </nav>
   <p class="success" role="status" *ngIf="message">{{ message }}</p>
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
@@ -24,46 +26,96 @@
     <h2>Staff sign in</h2>
     <p>Sign in to manage patients, appointments and consultations.</p>
     <form #loginForm="ngForm" (ngSubmit)="signIn()">
-      <label>Username <input name="username" [(ngModel)]="login.username" autocomplete="username" required maxlength="100"></label>
-      <label>Password <input type="password" name="password" [(ngModel)]="login.password" autocomplete="current-password" required maxlength="72"></label>
+      <label>Username <input name="username" [(ngModel)]="login.username" #loginUser="ngModel" autocomplete="username" required maxlength="100"><small class="field-error" *ngIf="fieldError('username', loginUser)">{{fieldError('username', loginUser)}}</small></label>
+      <label>Password <input type="password" name="password" [(ngModel)]="login.password" #loginPassword="ngModel" autocomplete="current-password" required maxlength="72"><small class="field-error" *ngIf="fieldError('password', loginPassword)">{{fieldError('password', loginPassword)}}</small></label>
       <button type="submit" [disabled]="loginForm.invalid || saving">{{ saving ? 'Signing in...' : 'Sign in' }}</button>
     </form>
   </section>
 
   <ng-container *ngIf="authenticated">
 
+  <!-- The dashboard counts visits using the selected date. -->
+  <section *ngIf="screen === 'dashboard'">
+    <h2>Daily overview</h2>
+    <p>Appointments for {{dashboardDate | date:'longDate'}}</p>
+    <label>Overview date <input type="date" [(ngModel)]="dashboardDate" (change)="loadDashboard()"></label>
+    <div class="dashboard-cards">
+      <div class="stat-card"><span>Total appointments</span><strong>{{dashboard.total}}</strong></div>
+      <div class="stat-card"><span>Booked</span><strong>{{dashboard.booked}}</strong></div>
+      <div class="stat-card"><span>Completed</span><strong>{{dashboard.completed}}</strong></div>
+      <div class="stat-card"><span>Cancelled</span><strong>{{dashboard.cancelled}}</strong></div>
+    </div>
+    <div class="form-actions"><button (click)="navigate('patients')">Register a patient</button><button class="secondary" (click)="navigate('appointments')">Manage appointments</button></div>
+  </section>
+
+  <!-- Staff can change their password after verifying the current one. -->
+  <section class="account-panel" *ngIf="screen === 'account'">
+    <h2>Change password</h2>
+    <p>Use at least 8 characters. This browser will be signed out after the change.</p>
+    <form #passwordForm="ngForm" (ngSubmit)="changePassword(passwordForm)">
+      <label>Current password <input type="password" name="currentPassword" [(ngModel)]="password.currentPassword" #currentPassword="ngModel" required maxlength="72" autocomplete="current-password"><small class="field-error" *ngIf="fieldError('currentPassword', currentPassword)">{{fieldError('currentPassword', currentPassword)}}</small></label>
+      <label>New password <input type="password" name="newPassword" [(ngModel)]="password.newPassword" #newPassword="ngModel" required minlength="8" maxlength="72" autocomplete="new-password"><small class="field-error" *ngIf="fieldError('newPassword', newPassword)">{{fieldError('newPassword', newPassword)}}</small></label>
+      <label>Confirm new password <input type="password" name="confirmPassword" [(ngModel)]="password.confirmPassword" #confirmPassword="ngModel" required maxlength="72" autocomplete="new-password"><small class="field-error" *ngIf="confirmPassword.touched && password.newPassword !== password.confirmPassword">The new passwords must match.</small><small class="field-error" *ngIf="fieldError('confirmPassword', confirmPassword)">{{fieldError('confirmPassword', confirmPassword)}}</small></label>
+      <button [disabled]="saving">Change password</button>
+    </form>
+  </section>
+
   <!-- Screen 1: Register and search patients. -->
   <section *ngIf="screen === 'patients'">
-    <h2>Register patient</h2>
-    <form #patientForm="ngForm" (ngSubmit)="savePatient()">
-      <label>Name <input name="name" [(ngModel)]="patient.name" required maxlength="100" pattern=".*\S.*"></label>
+    <h2>{{ editingPatientId ? 'Edit patient details' : 'Register patient' }}</h2>
+    <form #patientForm="ngForm" (ngSubmit)="savePatient(patientForm)">
+      <label>Name <input name="name" [(ngModel)]="patient.name" #patientName="ngModel" required maxlength="100" pattern=".*\S.*"><small class="field-error" *ngIf="fieldError('name', patientName)">{{fieldError('name', patientName)}}</small></label>
       <label>Gender <select name="gender" [(ngModel)]="patient.gender"><option>Male</option><option>Female</option><option>Other</option></select></label>
-      <label>Age <input type="number" name="age" [(ngModel)]="patient.age" required min="0" max="130" step="1"></label>
-      <label>Phone <input type="tel" name="phone" [(ngModel)]="patient.phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10 digits"></label>
-      <button type="submit" [disabled]="patientForm.invalid || saving">Register patient</button>
+      <label>Age <input type="number" name="age" [(ngModel)]="patient.age" #patientAge="ngModel" required min="0" max="130" step="1" pattern="[0-9]+"><small class="field-error" *ngIf="fieldError('age', patientAge)">{{fieldError('age', patientAge)}}</small></label>
+      <label>Phone <input type="tel" name="phone" [(ngModel)]="patient.phone" #patientPhone="ngModel" required pattern="[0-9]{10}" maxlength="10" placeholder="10 digits"><small class="field-error" *ngIf="fieldError('phone', patientPhone)">{{fieldError('phone', patientPhone)}}</small></label>
+      <div class="form-actions"><button type="submit" [disabled]="saving">{{editingPatientId ? 'Save patient' : 'Register patient'}}</button><button type="button" class="secondary" *ngIf="editingPatientId" (click)="resetPatient(patientForm)" [disabled]="saving">Cancel edit</button></div>
     </form>
     <h2>Patients</h2>
-    <form class="search-form" (ngSubmit)="loadPatients()"><label>Search by name or phone <input name="search" [(ngModel)]="search" placeholder="Enter a name or phone number"></label><button>Search</button></form>
-    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Age</th><th>Phone</th></tr></thead>
-      <tbody><tr *ngFor="let row of patients"><td>{{row.id}}</td><td>{{row.name}}</td><td>{{row.gender}}</td><td>{{row.age}}</td><td>{{row.phone}}</td></tr>
-      <tr *ngIf="!patients.length"><td colspan="5">No patients found.</td></tr></tbody></table></div>
+    <form class="search-form" (ngSubmit)="loadPatients(true)"><label>Search by name or phone <input name="search" [(ngModel)]="search" placeholder="Enter a name or phone number"></label><button>Search</button></form>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Age</th><th>Phone</th><th>Action</th></tr></thead>
+      <tbody><tr *ngFor="let row of patients"><td>{{row.id}}</td><td>{{row.name}}</td><td>{{row.gender}}</td><td>{{row.age}}</td><td>{{row.phone}}</td><td><button type="button" class="secondary" (click)="editPatient(row, patientForm)" [disabled]="saving">Edit</button></td></tr>
+      <tr *ngIf="!patients.length"><td colspan="6">No patients found.</td></tr></tbody></table></div>
+    <div class="pagination" role="group" aria-label="Patient pagination"><span>{{patientCount}} patients, page {{patientPages ? patientPage + 1 : 0}} of {{patientPages}}</span><button class="secondary" (click)="patientPage = patientPage - 1; loadPatients()" [disabled]="patientPage === 0 || saving">Previous</button><button class="secondary" (click)="patientPage = patientPage + 1; loadPatients()" [disabled]="patientPage + 1 >= patientPages || saving">Next</button></div>
   </section>
 
   <!-- Screen 2: Book visits and list a day's appointments. -->
   <section *ngIf="screen === 'appointments'">
     <h2>Book appointment</h2>
     <p *ngIf="!allPatients.length">Register a patient first.</p>
-    <form #bookingForm="ngForm" (ngSubmit)="saveBooking()">
-      <label>Patient <select name="patientId" [(ngModel)]="booking.patientId" required><option [ngValue]="0" disabled>Select patient</option><option *ngFor="let p of allPatients" [ngValue]="p.id">{{p.name}} (#{{p.id}})</option></select></label>
-      <label>Doctor <input name="doctor" [(ngModel)]="booking.doctor" required maxlength="100" pattern=".*\S.*" placeholder="Dr. Sharma"></label>
-      <label>Date and time <input type="datetime-local" name="appointmentTime" [(ngModel)]="booking.appointmentTime" required></label>
-      <button [disabled]="bookingForm.invalid || !booking.patientId || saving">Book appointment</button>
+    <form #bookingForm="ngForm" (ngSubmit)="saveBooking(bookingForm)">
+      <label>Patient <select name="patientId" [(ngModel)]="booking.patientId" #bookingPatient="ngModel" required><option [ngValue]="null" disabled>Select patient</option><option *ngFor="let p of allPatients" [ngValue]="p.id">{{p.name}} (#{{p.id}})</option></select><small class="field-error" *ngIf="fieldError('patientId', bookingPatient)">{{fieldError('patientId', bookingPatient)}}</small></label>
+      <label>Doctor <select name="doctorId" [(ngModel)]="booking.doctorId" #bookingDoctor="ngModel" required><option [ngValue]="null" disabled>Select doctor</option><option *ngFor="let d of doctors" [ngValue]="d.id">{{d.name}}</option></select><small class="field-error" *ngIf="fieldError('doctorId', bookingDoctor)">{{fieldError('doctorId', bookingDoctor)}}</small></label>
+      <label>Date and time <input type="datetime-local" name="appointmentTime" [(ngModel)]="booking.appointmentTime" #bookingTime="ngModel" required><small class="field-error" *ngIf="fieldError('appointmentTime', bookingTime)">{{fieldError('appointmentTime', bookingTime)}}</small></label>
+      <button [disabled]="saving">Book appointment</button>
     </form>
+    <p class="form-hint">Choose a future time. A doctor can have only one active appointment in the same minute.</p>
+
+    <!-- Rescheduling and cancellation keep their controls on this screen. -->
+    <div class="change-panel" *ngIf="reschedulingId">
+      <h3>Reschedule appointment #{{reschedulingId}}</h3>
+      <form #rescheduleForm="ngForm" (ngSubmit)="saveReschedule(rescheduleForm)">
+        <label>New doctor <select name="doctorId" [(ngModel)]="rescheduling.doctorId" #newDoctor="ngModel" required><option [ngValue]="null" disabled>Select doctor</option><option *ngFor="let d of doctors" [ngValue]="d.id">{{d.name}}</option></select><small class="field-error" *ngIf="fieldError('doctorId', newDoctor)">{{fieldError('doctorId', newDoctor)}}</small></label>
+        <label>New date and time <input type="datetime-local" name="appointmentTime" [(ngModel)]="rescheduling.appointmentTime" #newTime="ngModel" required><small class="field-error" *ngIf="fieldError('appointmentTime', newTime)">{{fieldError('appointmentTime', newTime)}}</small></label>
+        <div class="form-actions"><button [disabled]="saving">Save changes</button><button type="button" class="secondary" (click)="reschedulingId = null; fieldErrors = {}" [disabled]="saving">Close</button></div>
+      </form>
+    </div>
+    <div class="change-panel" *ngIf="cancelling">
+      <h3>Cancel this appointment?</h3>
+      <p>{{cancelling.patient.name}} with {{cancelling.doctor}} on {{cancelling.appointmentTime | date:'medium'}}</p>
+      <div class="form-actions"><button class="danger" (click)="cancelAppointment()" [disabled]="saving">Confirm cancellation</button><button class="secondary" (click)="cancelling = null" [disabled]="saving">Keep appointment</button></div>
+    </div>
     <h2>Appointments</h2>
-    <label>Date (today by default) <input type="date" [(ngModel)]="date" (change)="loadAppointments()"></label>
+    <form class="filter-form" (ngSubmit)="loadAppointments(true)">
+      <label>Date (today by default) <input type="date" name="date" [(ngModel)]="date" (change)="loadAppointments(true)"></label>
+      <label>Find patient <input name="appointmentSearch" [(ngModel)]="appointmentSearch" placeholder="Patient name or phone"></label>
+      <label>Filter doctor <select name="doctorFilter" [(ngModel)]="doctorFilter" (change)="loadAppointments(true)"><option [ngValue]="null">All doctors</option><option *ngFor="let d of doctors" [ngValue]="d.id">{{d.name}}</option></select></label>
+      <label>Filter status <select name="statusFilter" [(ngModel)]="statusFilter" (change)="loadAppointments(true)"><option value="">All statuses</option><option value="BOOKED">Booked</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></label>
+      <div class="form-actions"><button>Apply filters</button><button type="button" class="secondary" (click)="clearAppointmentFilters()">Clear filters</button></div>
+    </form>
     <div class="table-wrap"><table><thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody><tr *ngFor="let row of appointments"><td>{{row.appointmentTime | date:'shortTime'}}</td><td>{{row.patient.name}}</td><td>{{row.doctor}}</td><td><span class="status" [class.completed]="row.status === 'COMPLETED'">{{row.status === 'COMPLETED' ? 'Completed' : 'Booked'}}</span></td><td><button *ngIf="row.status === 'BOOKED'" (click)="openConsultation(row)">Consult</button><span *ngIf="row.status === 'COMPLETED'">Completed</span></td></tr>
-      <tr *ngIf="!appointments.length"><td colspan="5">No appointments for this date.</td></tr></tbody></table></div>
+      <tbody><tr *ngFor="let row of appointments"><td>{{row.appointmentTime | date:'shortTime'}}</td><td>{{row.patient.name}}</td><td>{{row.doctor}}</td><td><span class="status" [class.completed]="row.status === 'COMPLETED'" [class.cancelled]="row.status === 'CANCELLED'">{{row.status | titlecase}}</span></td><td><div class="row-actions" *ngIf="row.status === 'BOOKED'"><button (click)="openConsultation(row)" [disabled]="saving">Consult</button><button class="secondary" (click)="openReschedule(row)" [disabled]="saving">Reschedule</button><button class="danger" (click)="askCancel(row)" [disabled]="saving">Cancel</button></div><span *ngIf="row.status !== 'BOOKED'">No further action</span></td></tr>
+      <tr *ngIf="!appointments.length"><td colspan="5">No appointments match these filters.</td></tr></tbody></table></div>
+    <div class="pagination" role="group" aria-label="Appointment pagination"><span>{{appointmentCount}} appointments, page {{appointmentPages ? appointmentPage + 1 : 0}} of {{appointmentPages}}</span><button class="secondary" (click)="appointmentPage = appointmentPage - 1; loadAppointments()" [disabled]="appointmentPage === 0 || saving">Previous</button><button class="secondary" (click)="appointmentPage = appointmentPage + 1; loadAppointments()" [disabled]="appointmentPage + 1 >= appointmentPages || saving">Next</button></div>
   </section>
 
   <!-- Screen 3: Complete a visit and view patient history. -->
@@ -72,11 +124,11 @@
     <p *ngIf="!selected">Choose an appointment using the Consult button on the Appointments screen.</p>
     <div *ngIf="selected">
       <p><strong>{{selected.patient.name}}</strong> | {{selected.doctor}} | {{selected.appointmentTime | date:'medium'}}</p>
-      <form #consultForm="ngForm" (ngSubmit)="saveConsultation()">
-        <label>Temperature (°C) <input type="number" name="temperature" [(ngModel)]="consultation.temperature" required min="30" max="45" step="0.1"></label>
-        <label>Pulse (bpm) <input type="number" name="pulse" [(ngModel)]="consultation.pulse" required min="20" max="250" step="1"></label>
-        <label>Short notes <textarea name="notes" [(ngModel)]="consultation.notes" required maxlength="2000" rows="3"></textarea></label>
-        <button [disabled]="consultForm.invalid || saving">Complete consultation</button>
+      <form #consultForm="ngForm" (ngSubmit)="saveConsultation(consultForm)">
+        <label>Temperature (°C) <input type="number" name="temperature" [(ngModel)]="consultation.temperature" #temperature="ngModel" required min="30" max="45" step="0.1"><small class="field-error" *ngIf="fieldError('temperature', temperature)">{{fieldError('temperature', temperature)}}</small></label>
+        <label>Pulse (bpm) <input type="number" name="pulse" [(ngModel)]="consultation.pulse" #pulse="ngModel" required min="20" max="250" step="1" pattern="[0-9]+"><small class="field-error" *ngIf="fieldError('pulse', pulse)">{{fieldError('pulse', pulse)}}</small></label>
+        <label>Short notes <textarea name="notes" [(ngModel)]="consultation.notes" #notes="ngModel" required maxlength="2000" rows="3" pattern="[\s\S]*\S[\s\S]*"></textarea><small class="field-error" *ngIf="fieldError('notes', notes)">{{fieldError('notes', notes)}}</small></label>
+        <button [disabled]="saving">Complete consultation</button>
       </form>
     </div>
     <h2>Completed consultations</h2>
@@ -85,8 +137,19 @@
       <strong>{{row.appointmentTime | date:'medium'}} | {{row.doctor}}</strong>
       <p>Temperature: {{row.temperature}} °C | Pulse: {{row.pulse}} bpm</p>
       <p class="notes">{{row.notes}}</p>
+      <button type="button" class="secondary" (click)="printConsultation(row)">Print summary</button>
     </div>
     <p *ngIf="historyPatientId && !history.length">No completed consultations for this patient.</p>
   </section>
   </ng-container>
+  <!-- Only this saved consultation sheet is visible when printing. -->
+  <section class="print-summary" *ngIf="printSummary">
+    <h1>OPD Consultation Summary</h1>
+    <p>Patient: {{printSummary.patient.name}} (#{{printSummary.patient.id}})</p>
+    <p>Age: {{printSummary.patient.age}}, gender: {{printSummary.patient.gender}}, phone: {{printSummary.patient.phone}}</p>
+    <p>Doctor: {{printSummary.doctor}}</p>
+    <p>Appointment: {{printSummary.appointmentTime | date:'medium'}}</p>
+    <p>Temperature: {{printSummary.temperature}} °C, pulse: {{printSummary.pulse}} bpm</p>
+    <h2>Consultation notes</h2><p class="notes">{{printSummary.notes}}</p>
+  </section>
 </main>

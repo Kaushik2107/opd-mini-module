@@ -31,6 +31,9 @@ class AuthFlowTest {
     // Keeps all patient and appointment reads private before sign-in.
     @Test
     void anonymousRequestsAreBlocked() throws Exception {
+        mvc.perform(get("/api/dashboard")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/patients/page")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/doctors")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/patients")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/appointments")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/patients/1/consultations")).andExpect(status().isUnauthorized());

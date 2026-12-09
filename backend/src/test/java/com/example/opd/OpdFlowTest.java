@@ -1,6 +1,7 @@
 package com.example.opd;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.example.opd.repository.DoctorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OpdFlowTest {
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper json;
+    @Autowired private DoctorRepository doctors;
 
     // Registers, searches, books, completes and checks patient history.
     @Test
@@ -39,7 +41,7 @@ class OpdFlowTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(patientId));
         mvc.perform(get("/api/patients").param("search", "987654"))
             .andExpect(jsonPath("$[0].id").value(patientId));
-        String booking = json.writeValueAsString(Map.of("patientId", patientId, "doctor", "Dr. Sharma",
+        String booking = json.writeValueAsString(Map.of("patientId", patientId, "doctorId", doctors.findAll().get(0).getId(),
             "appointmentTime", LocalDateTime.now().plusMinutes(10).toString()));
         String appointment = mvc.perform(post("/api/appointments").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(booking))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("BOOKED"))
@@ -63,7 +65,7 @@ class OpdFlowTest {
             .content("{\"name\":\"\",\"gender\":\"Male\",\"age\":-1,\"phone\":\"abc\"}"))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").exists());
         mvc.perform(get("/api/patients/999999/consultations")).andExpect(status().isNotFound());
-        String booking = json.writeValueAsString(Map.of("patientId", 999999, "doctor", "Dr. Test",
+        String booking = json.writeValueAsString(Map.of("patientId", 999999, "doctorId", doctors.findAll().get(0).getId(),
             "appointmentTime", LocalDateTime.now().plusDays(1).toString()));
         mvc.perform(post("/api/appointments").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(booking))
             .andExpect(status().isNotFound());
