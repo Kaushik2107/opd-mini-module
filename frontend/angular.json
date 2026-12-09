@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "projects": {
+    "opd": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": [
+              "src/styles.css"
+            ],
+            "outputPath": "dist/opd"
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "opd:build"
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": "b7291ab9-db6b-43c2-8dc5-1f4b8a2aa0ef"
+  }
+}

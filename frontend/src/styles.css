@@ -1,0 +1,75 @@
+/* White cards with a soft mint background and teal accents. */
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f2f7f5; color: #263d39; line-height: 1.5; }
+main { max-width: 1120px; margin: 36px auto; padding: 0 28px 36px; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 4px; font-size: 28px; font-weight: 650; letter-spacing: -.6px; }
+h2 { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+p { color: #627771; }
+
+/* A small shared header keeps the screens consistent. */
+.app-header { display: flex; align-items: center; gap: 16px; padding-bottom: 26px; border-bottom: 1px solid #dbe7e2; }
+.app-header p { margin-bottom: 0; font-size: 14px; }
+.brand-mark { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; background: #e0eee8; color: #287361; border: 1px solid #cde2d9; border-radius: 14px; font-size: 34px; font-weight: 400; }
+.account-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; color: #627771; font-size: 14px; }
+.account-bar strong { color: #263d39; font-weight: 600; }
+.account-bar button { background: white; color: #35695c; border: 1px solid #d3e3db; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 24px; padding: 6px; background: #e7efeb; border-radius: 10px; width: fit-content; }
+nav button { background: transparent; color: #4d6860; border: 1px solid transparent; box-shadow: none; }
+nav button.active { background: white; color: #216451; border-color: #d9e5df; box-shadow: 0 2px 5px #263d3908; }
+
+/* Plain forms with enough space between fields. */
+section { background: white; padding: 28px; border: 1px solid #dde8e2; border-radius: 12px; box-shadow: 0 4px 18px #263d3904; }
+section > h2:not(:first-child) { padding-top: 24px; border-top: 1px solid #edf1ee; margin-top: 28px; }
+form { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 24px; }
+label { display: flex; flex: 1 1 165px; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 600; color: #476158; }
+section > label { max-width: 340px; }
+input, select, textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #d5e1da; background: #fcfdfc; color: #263d39; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 400; }
+input, select { min-height: 43px; }
+textarea { resize: vertical; }
+input::placeholder { color: #7a8b84; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #cce7dc; outline-offset: 1px; border-color: #54927d; background: white; }
+button { min-height: 43px; background: #2b705d; color: white; border: 1px solid #2b705d; border-radius: 6px; padding: 10px 17px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { filter: brightness(.94); }
+button:focus-visible { outline: 3px solid #9bcbba; outline-offset: 3px; }
+button:disabled { background: #e4ece7; color: #667d72; border-color: #dce6df; cursor: default; }
+.search-form { max-width: 500px; }
+
+/* Light table headings and small appointment status labels. */
+.table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid #e1e9e4; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 14px 16px; border-bottom: 1px solid #eaf0ec; text-align: left; white-space: nowrap; }
+th { background: #f1f6f3; color: #546e62; font-size: 12px; font-weight: 600; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #fafcfb; }
+td button { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.status { display: inline-block; padding: 4px 10px; background: #edf3fb; color: #3d628b; border-radius: 5px; font-size: 12px; font-weight: 600; }
+.status.completed { background: #e6f3eb; color: #346c50; }
+.success, .error { padding: 12px 16px; border-radius: 7px; font-size: 14px; }
+.success { background: #e6f2eb; color: #34654d; border: 1px solid #d3e8db; }
+.error { background: #fff0ee; color: #94483e; border: 1px solid #f0d8d3; }
+.summary { border: 1px solid #dde9e2; background: #fafcfb; border-left: 3px solid #85b49f; border-radius: 7px; padding: 18px; margin-top: 16px; }
+.summary p { margin: 8px 0 0; font-size: 14px; }
+.notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Sign-in uses the same colours and simple stacked fields. */
+.login-panel { max-width: 420px; margin: 48px auto 0; padding: 32px; border-top: 3px solid #85b49f; }
+.login-panel h2 { margin-bottom: 8px; }
+.login-panel p { font-size: 14px; margin-bottom: 24px; }
+.login-panel form { display: flex; flex-direction: column; align-items: stretch; gap: 18px; margin-bottom: 0; }
+.login-panel label { flex: none; width: 100%; }
+.login-panel button { margin-top: 4px; }
+
+/* Stack fields on smaller screens. */
+@media (max-width: 600px) {
+  main { margin: 20px auto; padding: 0 16px 24px; }
+  .app-header { gap: 12px; align-items: flex-start; padding-bottom: 20px; }
+  h1 { font-size: 23px; }
+  .brand-mark { width: 44px; height: 44px; font-size: 29px; border-radius: 10px; }
+  section { padding: 20px; }
+  form, label, section > label { width: 100%; max-width: none; }
+  label { flex-basis: 100%; }
+  nav { width: 100%; }
+  nav button { flex: 1; padding: 9px 8px; font-size: 13px; }
+  .login-panel { margin-top: 28px; padding: 26px; }
+}
